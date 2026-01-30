@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Check: Are You Coding in English Yet?</title>
+<meta name="description" content="Find your Karpathy Score — how much of your coding is now just talking to AI? Inspired by Andrej Karpathy's viral tweet about the agent coding revolution.">
+<meta property="og:title" content="Vibe Check: Are You Coding in English Yet?">
+<meta property="og:description" content="Find your Karpathy Score. Are you still writing code, or just vibing in English?">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --surface:#12121a;
+  --surface2:#1a1a28;
+  --border:#2a2a3a;
+  --text:#e4e4ef;
+  --text-dim:#8888a0;
+  --accent:#6c63ff;
+  --accent2:#ff6b9d;
+  --accent3:#00d4aa;
+  --gradient:linear-gradient(135deg,#6c63ff 0%,#ff6b9d 50%,#00d4aa 100%);
+  --font-mono:'Menlo','Monaco','Courier New',monospace;
+  --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-sans);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+/* Ambient background */
+.ambient{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(108,99,255,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 80%, rgba(255,107,157,.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(0,212,170,.04) 0%, transparent 60%);
+}
+.container{
+  position:relative;z-index:1;
+  max-width:720px;margin:0 auto;padding:20px;
+}
+
+/* ─── Hero ─── */
+.hero{
+  text-align:center;
+  padding:60px 0 40px;
+  animation:fadeInUp .8s ease;
+}
+.hero-badge{
+  display:inline-block;
+  padding:6px 16px;
+  border-radius:100px;
+  background:rgba(108,99,255,.15);
+  border:1px solid rgba(108,99,255,.3);
+  color:var(--accent);
+  font-size:.8rem;
+  font-weight:600;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  margin-bottom:20px;
+}
+.hero h1{
+  font-size:clamp(2rem,5vw,3.2rem);
+  font-weight:800;
+  line-height:1.15;
+  margin-bottom:16px;
+  background:var(--gradient);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero p{
+  font-size:1.15rem;
+  color:var(--text-dim);
+  max-width:520px;
+  margin:0 auto;
+}
+.hero-quote{
+  margin:28px auto 0;
+  max-width:500px;
+  padding:16px 20px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  border-radius:8px;
+  font-family:var(--font-mono);
+  font-size:.85rem;
+  color:var(--text-dim);
+  text-align:left;
+  line-height:1.7;
+}
+.hero-quote span{color:var(--accent);font-weight:600}
+
+/* ─── Progress bar ─── */
+.progress-wrap{
+  position:sticky;top:0;z-index:100;
+  padding:12px 0;
+  background:rgba(10,10,15,.85);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  opacity:0;
+  transition:opacity .3s;
+}
+.progress-wrap.visible{opacity:1}
+.progress-bar{
+  height:6px;
+  background:var(--surface2);
+  border-radius:100px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;width:0;
+  background:var(--gradient);
+  border-radius:100px;
+  transition:width .5s cubic-bezier(.34,1.56,.64,1);
+}
+.progress-label{
+  text-align:center;
+  font-size:.75rem;
+  color:var(--text-dim);
+  margin-top:6px;
+  font-weight:500;
+}
+
+/* ─── Quiz card ─── */
+.quiz-section{
+  display:none;
+  padding:20px 0 60px;
+}
+.quiz-section.active{display:block}
+
+.question-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:36px 32px;
+  animation:slideIn .45s cubic-bezier(.16,1,.3,1);
+}
+.question-number{
+  font-size:.8rem;
+  color:var(--accent);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:12px;
+}
+.question-text{
+  font-size:1.35rem;
+  font-weight:700;
+  margin-bottom:8px;
+  line-height:1.4;
+}
+.question-sub{
+  font-size:.9rem;
+  color:var(--text-dim);
+  margin-bottom:28px;
+}
+.options{display:flex;flex-direction:column;gap:10px}
+.option-btn{
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:14px 18px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  color:var(--text);
+  font-size:.95rem;
+  cursor:pointer;
+  transition:all .2s ease;
+  text-align:left;
+  font-family:var(--font-sans);
+  line-height:1.4;
+}
+.option-btn:hover{
+  border-color:var(--accent);
+  background:rgba(108,99,255,.08);
+  transform:translateX(4px);
+}
+.option-btn:active{transform:translateX(2px) scale(.99)}
+.option-emoji{font-size:1.3rem;flex-shrink:0;width:32px;text-align:center}
+
+/* ─── Start button ─── */
+.start-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:32px;
+  padding:16px 36px;
+  background:var(--gradient);
+  color:#fff;
+  font-size:1.05rem;
+  font-weight:700;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+  font-family:var(--font-sans);
+}
+.start-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 30px rgba(108,99,255,.3);
+}
+.start-btn:active{transform:translateY(0)}
+
+/* ─── Results ─── */
+.results-section{
+  display:none;
+  padding:40px 0 60px;
+  text-align:center;
+  animation:fadeInUp .6s ease;
+}
+.results-section.active{display:block}
+
+.results-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:44px 32px;
+  position:relative;
+  overflow:hidden;
+}
+.results-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;
+  height:4px;background:var(--gradient);
+}
+.results-title-label{
+  font-size:.85rem;
+  color:var(--text-dim);
+  text-transform:uppercase;
+  letter-spacing:1px;
+  font-weight:600;
+  margin-bottom:20px;
+}
+.score-display{
+  position:relative;
+  width:180px;height:180px;
+  margin:0 auto 24px;
+}
+.score-ring{
+  width:100%;height:100%;
+  transform:rotate(-90deg);
+}
+.score-ring-bg{
+  fill:none;stroke:var(--surface2);stroke-width:8;
+}
+.score-ring-fill{
+  fill:none;stroke:url(#scoreGradient);stroke-width:8;
+  stroke-linecap:round;
+  stroke-dasharray:440;
+  stroke-dashoffset:440;
+  transition:stroke-dashoffset 2s cubic-bezier(.34,1.56,.64,1);
+}
+.score-number{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  font-size:3rem;
+  font-weight:900;
+  background:var(--gradient);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.score-number span{font-size:1.2rem;opacity:.6}
+
+.results-archetype{
+  font-size:1.6rem;
+  font-weight:800;
+  margin-bottom:8px;
+}
+.results-tagline{
+  font-size:1.05rem;
+  color:var(--text-dim);
+  margin-bottom:32px;
+  max-width:440px;
+  margin-left:auto;margin-right:auto;
+}
+.results-inspired{
+  font-size:.8rem;
+  color:var(--text-dim);
+  margin-bottom:24px;
+  opacity:.7;
+}
+.share-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 28px;
+  background:#000;
+  color:#fff;
+  border:1px solid #333;
+  border-radius:12px;
+  font-size:.95rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .2s;
+  font-family:var(--font-sans);
+  text-decoration:none;
+}
+.share-btn:hover{
+  background:#111;
+  border-color:#555;
+  transform:translateY(-1px);
+}
+.share-btn svg{width:18px;height:18px;fill:currentColor}
+.retake-btn{
+  display:inline-block;
+  margin-top:16px;
+  padding:10px 24px;
+  background:transparent;
+  color:var(--text-dim);
+  border:1px solid var(--border);
+  border-radius:10px;
+  font-size:.85rem;
+  cursor:pointer;
+  transition:all .2s;
+  font-family:var(--font-sans);
+}
+.retake-btn:hover{color:var(--text);border-color:var(--text-dim)}
+
+/* Score bar breakdown */
+.score-bar-wrap{
+  margin:24px 0;
+  display:flex;align-items:center;gap:12px;
+}
+.score-bar-labels{
+  display:flex;justify-content:space-between;
+  font-size:.7rem;color:var(--text-dim);
+  margin-bottom:4px;
+}
+.score-bar-track{
+  flex:1;height:8px;
+  background:var(--surface2);
+  border-radius:100px;
+  position:relative;
+  overflow:hidden;
+}
+.score-bar-fill{
+  height:100%;width:0;
+  background:var(--gradient);
+  border-radius:100px;
+  transition:width 2s cubic-bezier(.34,1.56,.64,1);
+}
+.score-bar-emoji{font-size:1.4rem}
+
+/* ─── Footer / Explainer ─── */
+.footer{
+  padding:40px 0;
+  border-top:1px solid var(--border);
+  margin-top:40px;
+}
+.explainer{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:28px 24px;
+  margin-bottom:20px;
+}
+.explainer h3{
+  font-size:1rem;
+  margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.explainer p{
+  font-size:.9rem;
+  color:var(--text-dim);
+  margin-bottom:12px;
+  line-height:1.7;
+}
+.explainer a{
+  color:var(--accent);
+  text-decoration:none;
+  font-weight:600;
+}
+.explainer a:hover{text-decoration:underline}
+.footer-bottom{
+  text-align:center;
+  font-size:.8rem;
+  color:var(--text-dim);
+  opacity:.5;
+  padding-top:20px;
+}
+
+/* ─── Animations ─── */
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes slideIn{
+  from{opacity:0;transform:translateY(16px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes pulse{
+  0%,100%{opacity:1}50%{opacity:.5}
+}
+@keyframes confetti-fall{
+  0%{transform:translateY(-10px) rotate(0deg);opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+.confetti-piece{
+  position:fixed;
+  top:-10px;
+  width:10px;height:10px;
+  border-radius:2px;
+  z-index:1000;
+  pointer-events:none;
+  animation:confetti-fall 3s ease-in forwards;
+}
+
+/* ─── Responsive ─── */
+@media(max-width:600px){
+  .container{padding:16px}
+  .hero{padding:40px 0 30px}
+  .question-card{padding:28px 20px}
+  .results-card{padding:32px 20px}
+  .option-btn{padding:12px 14px;font-size:.9rem}
+}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+
+<div class="container">
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">Question 1 of 10</div>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero" id="heroSection">
+    <div class="hero-badge">⚡ Inspired by a viral tweet</div>
+    <h1>Are You Coding in English Yet?</h1>
+    <p>Find your <strong>Karpathy Score</strong> — how far along the agent coding revolution are you?</p>
+    <div class="hero-quote">
+      <span>"</span>I rapidly went from 80% manual coding and 20% agents to 80% agent coding and 20% edits. I really am mostly programming in English now.<span>"</span>
+      <br>— <span>Andrej Karpathy</span>
+    </div>
+    <button class="start-btn" id="startBtn" onclick="startQuiz()">
+      Take the Vibe Check
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </section>
+
+  <!-- Quiz -->
+  <section class="quiz-section" id="quizSection">
+    <div class="question-card" id="questionCard"></div>
+  </section>
+
+  <!-- Results -->
+  <section class="results-section" id="resultsSection">
+    <div class="results-card">
+      <div class="results-title-label">Your Karpathy Score</div>
+      <div class="score-display">
+        <svg class="score-ring" viewBox="0 0 160 160">
+          <defs>
+            <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6c63ff"/>
+              <stop offset="50%" stop-color="#ff6b9d"/>
+              <stop offset="100%" stop-color="#00d4aa"/>
+            </linearGradient>
+          </defs>
+          <circle class="score-ring-bg" cx="80" cy="80" r="70"/>
+          <circle class="score-ring-fill" id="scoreRingFill" cx="80" cy="80" r="70"/>
+        </svg>
+        <div class="score-number" id="scoreNumber">0<span>/100</span></div>
+      </div>
+      <div class="results-archetype" id="resultsArchetype"></div>
+      <div class="results-tagline" id="resultsTagline"></div>
+      <div class="score-bar-wrap">
+        <span class="score-bar-emoji">⌨️</span>
+        <div style="flex:1">
+          <div class="score-bar-labels"><span>Manual Coder</span><span>English Programmer</span></div>
+          <div class="score-bar-track"><div class="score-bar-fill" id="scoreBarFill"></div></div>
+        </div>
+        <span class="score-bar-emoji">🗣️</span>
+      </div>
+      <div class="results-inspired">Inspired by <strong>@karpathy</strong>'s viral tweet about the agent coding revolution</div>
+      <a class="share-btn" id="shareBtn" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Share on X
+      </a>
+      <br>
+      <button class="retake-btn" onclick="retake()">↺ Take it again</button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer" id="footer">
+    <div class="explainer">
+      <h3>🧠 What's this about?</h3>
+      <p>
+        In early 2025, <strong>Andrej Karpathy</strong> — AI researcher, former Tesla AI lead, and OpenAI co-founder — posted a tweet that broke the internet. He described how he went from <strong>80% manual coding</strong> to <strong>80% AI agent coding</strong>, essentially "programming in English."
+      </p>
+      <p>
+        The tweet sparked a massive debate: Are we entering an era where coding skill means <em>describing what you want</em> rather than writing it? This quiz is a fun, self-aware take on where <em>you</em> fall on that spectrum.
+      </p>
+      <p>
+        <a href="https://x.com/karpathy/status/1886192184808149383" target="_blank" rel="noopener">Read the original tweet →</a>
+      </p>
+    </div>
+    <div class="footer-bottom">
+      Built with vibes &amp; zero frameworks · <a href="https://github.com/oakencore/vibe-check-ai" style="color:var(--text-dim)">GitHub</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "How often do you use an AI coding assistant?",
+    sub: "Copilot, Cursor, Claude, ChatGPT, etc.",
+    options: [
+      { emoji: "🚫", text: "Never. I type every character myself.", score: 0 },
+      { emoji: "🤏", text: "Occasionally, for boilerplate stuff", score: 25 },
+      { emoji: "🤝", text: "Regularly — it's my pair programming buddy", score: 60 },
+      { emoji: "🫡", text: "It's running in the background 24/7", score: 85 },
+      { emoji: "🧘", text: "I don't write code. I describe intentions.", score: 100 }
+    ]
+  },
+  {
+    text: "When you start a new feature, what do you do first?",
+    sub: "Be honest. No judgment.",
+    options: [
+      { emoji: "📝", text: "Open my editor and start typing code", score: 0 },
+      { emoji: "🔍", text: "Google / Stack Overflow the approach", score: 15 },
+      { emoji: "💬", text: "Describe what I want to an AI in plain English", score: 80 },
+      { emoji: "🎯", text: "Write a detailed prompt with context & constraints", score: 95 },
+      { emoji: "🪄", text: "Say 'build me a feature that...' and grab coffee", score: 100 }
+    ]
+  },
+  {
+    text: "You spot a bug in production. What's your instinct?",
+    sub: "Clock is ticking. Customers are emailing.",
+    options: [
+      { emoji: "🔧", text: "Dive into the debugger, set breakpoints, trace it", score: 0 },
+      { emoji: "📋", text: "Read the error, manually trace the logic", score: 15 },
+      { emoji: "🤖", text: "Paste the error into AI and ask for a fix", score: 65 },
+      { emoji: "📎", text: "Give the AI my codebase context and say 'fix this'", score: 85 },
+      { emoji: "😌", text: "Tell the agent to find and fix it. I review the PR.", score: 100 }
+    ]
+  },
+  {
+    text: "Can you still write a for loop from memory?",
+    sub: "In any language. No autocomplete.",
+    options: [
+      { emoji: "✅", text: "Obviously. In multiple languages. Eyes closed.", score: 0 },
+      { emoji: "🤔", text: "Yeah... probably. Let me think. for i in range— yes.", score: 20 },
+      { emoji: "😅", text: "I'd need to check the syntax, honestly", score: 55 },
+      { emoji: "🤷", text: "Why would I? The AI handles iteration logic", score: 80 },
+      { emoji: "❓", text: "What's a for loop? I just say 'process each item'", score: 100 }
+    ]
+  },
+  {
+    text: "How many times per day do you say 'refactor this'?",
+    sub: "To an AI. Not to your coworker.",
+    options: [
+      { emoji: "0️⃣", text: "Zero. I refactor code myself like a craftsman.", score: 0 },
+      { emoji: "1️⃣", text: "Once or twice when I'm feeling lazy", score: 25 },
+      { emoji: "🔄", text: "A few times. It's so convenient.", score: 55 },
+      { emoji: "📢", text: "It's basically my catchphrase at this point", score: 80 },
+      { emoji: "♾️", text: "I have it bound to a keyboard shortcut", score: 100 }
+    ]
+  },
+  {
+    text: "What does your git commit history look like?",
+    sub: "Be real.",
+    options: [
+      { emoji: "📖", text: "Clean, descriptive messages I write myself", score: 0 },
+      { emoji: "🙈", text: "'fix stuff', 'wip', 'asdfasdf' — classic human", score: 10 },
+      { emoji: "🤖", text: "AI-generated commit messages (they're better tbh)", score: 60 },
+      { emoji: "🔀", text: "The AI commits for me as part of the workflow", score: 85 },
+      { emoji: "🌊", text: "I just approve merge requests the agent opens", score: 100 }
+    ]
+  },
+  {
+    text: "When reading someone else's code, you...",
+    sub: "A 500-line function in a legacy codebase.",
+    options: [
+      { emoji: "👀", text: "Read it line by line. I must understand everything.", score: 0 },
+      { emoji: "🏃", text: "Skim it, focus on the key logic paths", score: 15 },
+      { emoji: "📋", text: "Paste it into AI: 'what does this do?'", score: 65 },
+      { emoji: "🧹", text: "Ask AI to explain it AND rewrite it cleaner", score: 80 },
+      { emoji: "🗑️", text: "Tell the agent to replace it with something better", score: 100 }
+    ]
+  },
+  {
+    text: "Your relationship with documentation is...",
+    sub: "MDN, man pages, API docs, etc.",
+    options: [
+      { emoji: "📚", text: "I read docs thoroughly. RTFM is my motto.", score: 0 },
+      { emoji: "🔎", text: "I skim docs when I need a specific answer", score: 15 },
+      { emoji: "💬", text: "I ask AI questions instead of reading docs", score: 65 },
+      { emoji: "🧠", text: "AI already knows the docs. Why would I read them?", score: 85 },
+      { emoji: "📄", text: "I let AI read my docs AND write new ones", score: 100 }
+    ]
+  },
+  {
+    text: "How do you write tests?",
+    sub: "You do write tests... right?",
+    options: [
+      { emoji: "✍️", text: "By hand, carefully covering edge cases", score: 0 },
+      { emoji: "📝", text: "I write the structure, AI fills in assertions", score: 35 },
+      { emoji: "🤖", text: "'Write tests for this' — then I review", score: 70 },
+      { emoji: "🎯", text: "AI writes tests, runs them, and fixes failures", score: 90 },
+      { emoji: "😬", text: "Tests? The agent handles quality assurance.", score: 100 }
+    ]
+  },
+  {
+    text: "In 2 years, what will coding look like for you?",
+    sub: "Your honest prediction.",
+    options: [
+      { emoji: "⌨️", text: "Still writing code by hand. It's a craft.", score: 0 },
+      { emoji: "⚖️", text: "50/50 split — AI assists, I drive", score: 30 },
+      { emoji: "📈", text: "Mostly AI with me steering and reviewing", score: 70 },
+      { emoji: "🗣️", text: "I'll describe systems in English, AI builds them", score: 90 },
+      { emoji: "🏖️", text: "I'll approve PRs from my hammock", score: 100 }
+    ]
+  }
+];
+
+const archetypes = [
+  { min: 0,  max: 15, title: "⌨️ Keyboard Warrior",        tagline: "You type every semicolon yourself and you're proud of it. The terminal is your temple." },
+  { min: 16, max: 30, title: "🔧 Manual Mechanic",          tagline: "You appreciate AI exists but trust your own hands more. Artisanal, hand-crafted code — that's your brand." },
+  { min: 31, max: 45, title: "🤝 Reluctant Adopter",        tagline: "You're dipping your toes in the AI pool but keeping one hand on the keyboard. Just in case." },
+  { min: 46, max: 60, title: "⚡ Hybrid Hacker",            tagline: "Half human, half AI. You've found the balance — or you're just indecisive. Either way, it works." },
+  { min: 61, max: 75, title: "🚀 Prompt Engineer",          tagline: "You've realized that describing code well IS the new skill. Your English is your strongest language." },
+  { min: 76, max: 89, title: "🗣️ English Programmer",       tagline: "Karpathy would be proud. You code in English and review in English. Syntax is someone else's problem." },
+  { min: 90, max: 100, title: "🧘 Pure Vibes Architect",    tagline: "You don't write code. You manifest it. Your IDE is a chat window and your keyboard is mostly for Enter." }
+];
+
+let currentQ = 0;
+let answers = [];
+
+function startQuiz() {
+  document.getElementById('heroSection').style.display = 'none';
+  document.getElementById('quizSection').classList.add('active');
+  document.getElementById('progressWrap').classList.add('visible');
+  currentQ = 0;
+  answers = [];
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const card = document.getElementById('questionCard');
+  
+  // Update progress
+  const pct = (currentQ / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Question ${currentQ + 1} of ${questions.length}`;
+
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = '';
+
+  let html = `
+    <div class="question-number">Question ${currentQ + 1} of ${questions.length}</div>
+    <div class="question-text">${q.text}</div>
+    <div class="question-sub">${q.sub}</div>
+    <div class="options">
+  `;
+  q.options.forEach((opt, i) => {
+    html += `<button class="option-btn" onclick="answer(${opt.score})">
+      <span class="option-emoji">${opt.emoji}</span>
+      <span>${opt.text}</span>
+    </button>`;
+  });
+  html += '</div>';
+  card.innerHTML = html;
+}
+
+function answer(score) {
+  answers.push(score);
+  currentQ++;
+  if (currentQ < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById('quizSection').classList.remove('active');
+  document.getElementById('progressWrap').classList.remove('visible');
+  document.getElementById('resultsSection').classList.add('active');
+
+  const total = answers.reduce((a, b) => a + b, 0);
+  const score = Math.round(total / answers.length);
+
+  // Find archetype
+  const arch = archetypes.find(a => score >= a.min && score <= a.max) || archetypes[archetypes.length - 1];
+
+  document.getElementById('resultsArchetype').textContent = arch.title;
+  document.getElementById('resultsTagline').textContent = arch.tagline;
+
+  // Animate score counter
+  const scoreEl = document.getElementById('scoreNumber');
+  let current = 0;
+  const duration = 2000;
+  const start = performance.now();
+  
+  function animateCount(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    // Ease out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    current = Math.round(eased * score);
+    scoreEl.innerHTML = current + '<span>/100</span>';
+    if (progress < 1) requestAnimationFrame(animateCount);
+  }
+  requestAnimationFrame(animateCount);
+
+  // Animate ring
+  const circumference = 2 * Math.PI * 70; // ~440
+  const offset = circumference - (score / 100) * circumference;
+  setTimeout(() => {
+    document.getElementById('scoreRingFill').style.strokeDashoffset = offset;
+  }, 100);
+
+  // Animate bar
+  setTimeout(() => {
+    document.getElementById('scoreBarFill').style.width = score + '%';
+  }, 200);
+
+  // Share button
+  const archTitle = arch.title.replace(/^.*? /, '');
+  const tweetText = `My Karpathy Score is ${score}/100 — "${archTitle}" 🧪\n\n${arch.tagline}\n\nAre you coding in English yet? Take the vibe check:`;
+  const shareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent('https://oakencore.github.io/vibe-check-ai/')}`;
+  document.getElementById('shareBtn').href = shareUrl;
+
+  // Confetti!
+  launchConfetti();
+
+  // Scroll to results
+  setTimeout(() => {
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function launchConfetti() {
+  const colors = ['#6c63ff', '#ff6b9d', '#00d4aa', '#ffd93d', '#ff6b6b', '#a855f7'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+    piece.style.animationDelay = Math.random() * 0.8 + 's';
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 5000);
+  }
+}
+
+function retake() {
+  document.getElementById('resultsSection').classList.remove('active');
+  document.getElementById('heroSection').style.display = '';
+  document.getElementById('scoreRingFill').style.strokeDashoffset = 440;
+  document.getElementById('scoreBarFill').style.width = '0%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
